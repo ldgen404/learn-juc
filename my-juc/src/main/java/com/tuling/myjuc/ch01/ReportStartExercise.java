@@ -1,9 +1,14 @@
 package com.tuling.myjuc.ch01;
 
 import com.tuling.myjuc.ExerciseChecks;
+
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 
+/**
+ * <p>标题：报表就绪</p>
+ * <p>描述：两个报表任务等待数据准备完成，然后开始打印报表。</p>
+ */
 public class ReportStartExercise {
     private final Object monitor = new Object();
     private boolean ready;
@@ -17,6 +22,9 @@ public class ReportStartExercise {
         synchronized (monitor) {
             atMonitor.countDown();
             // TODO 1 等待数据准备完成。条件和等待由同一把锁保护。
+            while (!ready) {
+                monitor.wait();
+            }
             throw new UnsupportedOperationException("TODO 1 等待数据");
         }
     }
@@ -24,6 +32,8 @@ public class ReportStartExercise {
     private void markReady() {
         synchronized (monitor) {
             // TODO 2 改变条件，并通知所有报表任务。
+            ready = true;
+            monitor.notifyAll();
             throw new UnsupportedOperationException("TODO 2 发布就绪信号");
         }
     }
